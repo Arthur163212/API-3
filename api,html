@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Escolar – API</title>
+    <link rel="stylesheet" href="api.css">
+</head>
+<body>
+
+    <h1>🏫 Sistema Escolar</h1>
+    <p class="subtitulo">Consulte informações da escola em tempo real</p>
+
+    <div class="container">
+
+        <div class="botoes">
+            <button class="btn-alunos"    onclick="buscarAlunos()">👩‍🎓 Mostrar Alunos</button>
+            <button class="btn-cursos"    onclick="buscarCursos()">📚 Mostrar Cursos</button>
+            <button class="btn-professor" onclick="buscarProfessor()">👨‍🏫 Mostrar Professor</button>
+        </div>
+
+        <div id="resultado" class="vazio">
+            Clique em um botão para buscar dados.
+        </div>
+
+    </div>
+
+    <script>
+        const resultado = document.querySelector("#resultado");
+
+        function mostrar(html) {
+            resultado.classList.remove("vazio");
+            resultado.innerHTML = html;
+        }
+
+        function buscarAlunos() {
+            fetch("http://localhost:3000/alunos")
+                .then(res => res.json())
+                .then(dados => {
+                    let html = '<div class="secao-titulo">👩‍🎓 Alunos Matriculados</div>';
+                    dados.forEach(aluno => {
+                        html += `
+                            <div class="card card-aluno">
+                                <span class="badge">ID #${aluno.id}</span>
+                                <h3>${aluno.nome}</h3>
+                                <p>Idade: ${aluno.idade} anos</p>
+                            </div>
+                        `;
+                    });
+                    mostrar(html);
+                })
+                .catch(() => mostrar('<p style="color:red">Erro ao conectar com a API.</p>'));
+        }
+
+        function buscarCursos() {
+            fetch("http://localhost:3000/cursos")
+                .then(res => res.json())
+                .then(dados => {
+                    let html = '<div class="secao-titulo">📚 Cursos Disponíveis</div>';
+                    dados.forEach(item => {
+                        html += `
+                            <div class="card card-curso">
+                                <span class="badge">ID #${item.id}</span>
+                                <h3>${item.curso}</h3>
+                            </div>
+                        `;
+                    });
+                    mostrar(html);
+                })
+                .catch(() => mostrar('<p style="color:red">Erro ao conectar com a API.</p>'));
+        }
+
+        function buscarProfessor() {
+            fetch("http://localhost:3000/professor")
+                .then(res => res.json())
+                .then(dados => {
+                    const html = `
+                        <div class="secao-titulo">👨‍🏫 Professor Responsável</div>
+                        <div class="card card-professor">
+                            <h3>${dados.nome}</h3>
+                            <p>Disciplina: ${dados.disciplina}</p>
+                        </div>
+                    `;
+                    mostrar(html);
+                })
+                .catch(() => mostrar('<p style="color:red">Erro ao conectar com a API.</p>'));
+        }
+    </script>
+
+</body>
+</html>
